@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angels Programming — Projects</title>
+    <meta name="description" content="A collection of programming projects by Angel.">
+    <style>
+        /* Page reset and typography */
+        html, body { height: 100%; margin: 0; font-family: Arial, Helvetica, sans-serif; color: #fff; background: #111; }
+        .wrap { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .hero { position: relative; min-height: 36vh; background-image: url('https://i.pinimg.com/736x/ce/bb/f9/cebbf9466146e358dcc98ed22640855a.jpg'); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; }
+        .hero::before { content: ''; position:absolute; inset:0; background:rgba(0,0,0,0.45); }
+        .hero .content { position:relative; z-index:1; text-align:center; padding:2rem; }
+        h1 { margin: 0 0 .5rem 0; font-size: clamp(1.6rem, 4vw, 3rem); }
+        p.lead { margin:0; opacity:0.95; }
+        .card { background: rgba(255,255,255,0.03); padding:1rem; border-radius:8px; margin:1rem 0; }
+        button.primary { background:#007bff; color:#fff; border:0; padding:0.5rem 0.8rem; border-radius:6px; cursor:pointer; }
+        button.ghost { background:#6c757d; color:#fff; border:0; padding:0.4rem 0.6rem; border-radius:6px; cursor:pointer; }
+        .center { text-align:center; }
+        /* small tools styles */
+        #hangman-stage { white-space: pre; font-family: monospace; color:#fff; }
+        #keyboard button { background: rgba(255,255,255,0.08); color:#fff; border:0; padding:6px 8px; border-radius:6px; cursor:pointer; }
+        #keyboard button:disabled { opacity:0.5; cursor:default; }
+        @media (max-width:600px){ .wrap{padding:.5rem} }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="content">
+            <h1>Angels Programming Projects</h1>
+            <p class="lead">A small collection of projects, demos, and experiments.</p>
+        </div>
+    </div>
+
+    <main class="wrap">
+        <!-- Hangman -->
+        <section class="card" id="hangman">
+            <h2>Hangman</h2>
+            <div id="game">
+                <pre id="hangman-stage" style="margin:0 0 1rem 0;line-height:1;font-size:0.9rem;"> </pre>
+                <div id="word" style="font-size:1.6rem;letter-spacing:0.15em;margin-bottom:0.75rem;"></div>
+                <div id="message" style="min-height:1.2rem;color:#ffd; margin-bottom:0.5rem;"></div>
+                <div id="keyboard" style="display:flex;flex-wrap:wrap;gap:6px;max-width:520px;margin-bottom:0.75rem;"></div>
+                <div style="color:#fff;margin-bottom:0.5rem;">Guessed: <span id="guessed">None</span></div>
+                <div style="color:#fff;margin-bottom:0.75rem;">Remaining guesses: <span id="remaining"></span></div>
+                <button id="restart" class="primary">Restart</button>
+            </div>
+        </section>
+
+        <!-- Dice roller -->
+        <section class="card" id="dice">
+            <h2>Dice Roller</h2>
+            <div class="center">
+                <p style="color:#ddd;margin:0 0 1rem 0;">Click to roll a six-sided die or press the spacebar.</p>
+                <div id="dice-display" style="font-size:3.2rem;color:#fff;margin:0.5rem 0;">—</div>
+                <button id="roll-btn" class="primary">Roll</button>
+                <button id="clear-history" class="ghost">Clear</button>
+                <div style="color:#fff;margin-top:1rem;text-align:left;">
+                    <strong>History:</strong>
+                    <ul id="history" style="margin:0.5rem 0 0 1rem;color:#fff;"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Password generator -->
+        <section class="card" id="password-generator">
+            <h2>Password Generator</h2>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                <label style="color:#fff;">Length: <input id="pw-length" type="number" min="6" max="64" value="12" style="width:70px;margin-left:6px;"></label>
+                <label style="color:#fff;"><input id="opt-lower" type="checkbox" checked> lower</label>
+                <label style="color:#fff;"><input id="opt-upper" type="checkbox" checked> UPPER</label>
+                <label style="color:#fff;"><input id="opt-numbers" type="checkbox" checked> numbers</label>
+                <label style="color:#fff;"><input id="opt-symbols" type="checkbox"> symbols</label>
+                <button id="gen-btn" class="primary">Generate</button>
+                <button id="copy-btn" class="ghost">Copy</button>
+            </div>
+            <div style="margin-top:1rem;">
+                <div id="pw-output" style="font-family:monospace;background:rgba(255,255,255,0.02);padding:0.6rem;border-radius:6px;color:#fff;">—</div>
+                <div style="margin-top:.6rem;color:#fff;"><strong>Saved:</strong>
+                    <ul id="pw-history" style="margin:.5rem 0 0 1rem;color:#fff;"></ul>
+                </div>
+            </div>
+            <p style="color:#bbb;font-size:0.9rem;margin-top:0.6rem;">Minimum length 6. Symbols include: !@#$%^&*()</p>
+        </section>
+    </main>
+
+    <script>
+    /* Hangman script */
+    (function(){
+        const words = ["PYTHON","PROGRAMMING","COMPUTER","DEVELOPER","CHALLENGE","ALGORITHM","VARIABLE","FUNCTION"];
+        const maxIncorrect = 6;
+        const stages = [
+`\n   -----\n   |   |\n       |\n       |\n       |\n       |\n---------\n`,
+`\n   -----\n   |   |\n   O   |\n       |\n       |\n       |\n---------\n`,
+`\n   -----\n   |   |\n   O   |\n   |   |\n       |\n       |\n---------\n`,
+`\n   -----\n   |   |\n   O   |\n  /|   |\n       |\n       |\n---------\n`,
+`\n   -----\n   |   |\n   O   |\n  /|\\  |\n       |\n       |\n---------\n`,
+`\n   -----\n   |   |\n   O   |\n  /|\\  |\n  /    |\n       |\n---------\n`,
+`\n   -----\n   |   |\n   O   |\n  /|\\  |\n  / \\  |\n       |\n---------\n`
+        ];
+
+        let word = '';
+        let guessed = new Set();
+        let incorrect = 0;
+
+        const elStage = document.getElementById('hangman-stage');
+        const elWord = document.getElementById('word');
+        const elKeyboard = document.getElementById('keyboard');
+        const elGuessed = document.getElementById('guessed');
+        const elRemaining = document.getElementById('remaining');
+        const elMessage = document.getElementById('message');
+        const btnRestart = document.getElementById('restart');
+
+        function newGame(){ word = words[Math.floor(Math.random()*words.length)]; guessed = new Set(); incorrect = 0; renderKeyboard(); update(); elMessage.textContent = ''; }
+        function renderKeyboard(){ elKeyboard.innerHTML = ''; for(let i=65;i<=90;i++){ const letter = String.fromCharCode(i); const btn = document.createElement('button'); btn.textContent = letter; btn.style.padding = '0.4rem 0.6rem'; btn.style.borderRadius = '6px'; btn.style.border = '0'; btn.style.background = 'rgba(255,255,255,0.08)'; btn.style.color = '#fff'; btn.style.cursor = 'pointer'; btn.onclick = () => { handleGuess(letter, btn); }; elKeyboard.appendChild(btn); } }
+        function handleGuess(letter, btn){ if(guessed.has(letter) || isFinished()) return; guessed.add(letter); btn.disabled = true; btn.style.opacity = '0.6'; if(word.includes(letter)){ elMessage.textContent = 'Correct!'; elMessage.style.color = '#bdf7bd'; } else { incorrect += 1; elMessage.textContent = 'Incorrect.'; elMessage.style.color = '#f7bdbd'; } update(); }
+        function update(){ elStage.textContent = stages[incorrect]; let made = true; const parts = []; for(const ch of word){ if(ch === ' '){ parts.push(' '); continue; } if(guessed.has(ch)){ parts.push(ch); } else { parts.push('_'); made = false; } } elWord.textContent = parts.join(' '); const guessedArr = Array.from(guessed).sort(); elGuessed.textContent = guessedArr.length ? guessedArr.join(', ') : 'None'; elRemaining.textContent = (maxIncorrect - incorrect); if(made){ elMessage.textContent = 'You won! 🎉 The word was: ' + word; elMessage.style.color = '#bdf7bd'; disableAllKeys(); } else if(incorrect >= maxIncorrect){ elMessage.textContent = 'You lost. The word was: ' + word; elMessage.style.color = '#f7bdbd'; elWord.textContent = word.split('').join(' '); disableAllKeys(); } }
+        function disableAllKeys(){ const buttons = elKeyboard.querySelectorAll('button'); buttons.forEach(b => { b.disabled = true; b.style.opacity = '0.5'; }); }
+        function isFinished(){ return incorrect >= maxIncorrect || Array.from(word).every(ch => ch === ' ' || guessed.has(ch)); }
+        btnRestart.addEventListener('click', newGame); newGame();
+    })();
+
+    /* Dice roller script */
+    (function(){
+        const rollBtn = document.getElementById('roll-btn');
+        const display = document.getElementById('dice-display');
+        const historyEl = document.getElementById('history');
+        const clearBtn = document.getElementById('clear-history');
+        function roll(){ return Math.floor(Math.random()*6) + 1; }
+        function addHistory(val){ const li = document.createElement('li'); li.textContent = val; historyEl.insertBefore(li, historyEl.firstChild); while(historyEl.children.length > 10) historyEl.removeChild(historyEl.lastChild); }
+        function doRoll(){ const val = roll(); display.textContent = val; addHistory(val); display.style.transform = 'scale(0.96)'; setTimeout(()=> display.style.transform = 'scale(1)', 120); }
+        rollBtn.addEventListener('click', doRoll); clearBtn.addEventListener('click', ()=> { historyEl.innerHTML = ''; display.textContent = '—'; }); window.addEventListener('keydown', (e) => { if(e.code === 'Space'){ e.preventDefault(); doRoll(); } });
+    })();
+
+    /* Password generator script */
+    (function(){
+        const genBtn = document.getElementById('gen-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const out = document.getElementById('pw-output');
+        const history = document.getElementById('pw-history');
+
+        function generatePassword(length, opts){
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const nums = '0123456789';
+            const syms = '!@#$%^&*()';
+            let pool = '';
+            if(opts.lower) pool += lower;
+            if(opts.upper) pool += upper;
+            if(opts.numbers) pool += nums;
+            if(opts.symbols) pool += syms;
+            if(pool.length === 0) return '';
+            let pw = '';
+            const cryptoObj = window.crypto || window.msCrypto;
+            // Use crypto if available
+            if(cryptoObj && cryptoObj.getRandomValues){
+                const values = new Uint32Array(length);
+                cryptoObj.getRandomValues(values);
+                for(let i=0;i<length;i++){
+                    pw += pool[values[i] % pool.length];
+                }
+            } else {
+                for(let i=0;i<length;i++) pw += pool[Math.floor(Math.random()*pool.length)];
+            }
+            return pw;
+        }
+
+        function addHistory(pw){ const li = document.createElement('li'); li.textContent = pw; history.insertBefore(li, history.firstChild); while(history.children.length > 10) history.removeChild(history.lastChild); }
+
+        genBtn.addEventListener('click', ()=>{
+            const length = Math.max(6, parseInt(document.getElementById('pw-length').value || 12, 10));
+            const opts = {
+                lower: document.getElementById('opt-lower').checked,
+                upper: document.getElementById('opt-upper').checked,
+                numbers: document.getElementById('opt-numbers').checked,
+                symbols: document.getElementById('opt-symbols').checked
+            };
+            const pw = generatePassword(length, opts);
+            if(!pw){ out.textContent = 'Select at least one character set.'; return; }
+            out.textContent = pw;
+            addHistory(pw);
+        });
+
+        copyBtn.addEventListener('click', ()=>{
+            const text = out.textContent || '';
+            if(!text || text === '—') return;
+            navigator.clipboard?.writeText(text).then(()=>{
+                copyBtn.textContent = 'Copied';
+                setTimeout(()=> copyBtn.textContent = 'Copy', 1200);
+            }).catch(()=>{
+                // fallback
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); copyBtn.textContent = 'Copied'; setTimeout(()=> copyBtn.textContent = 'Copy', 1200); }catch(e){} ta.remove();
+            });
+        });
+    })();
+    </script>
+</body>
+</html>
